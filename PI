@@ -1,0 +1,122 @@
+Calculadora
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Média de abelhas africanas (Apis mellifera) em caixas modelo Langstroth</title>
+</head>
+<style>
+body {
+    background-color: lemonchiffon;
+}
+h1 {
+    color: goldenrod ;
+}
+</style>
+
+<body>
+<h1>Calculadora&#x1F36F;</h1>
+<p>Média de abelhas africanas (Apis mellifera) em caixas modelo Langstroth&#x1F41D;<p>
+<span>Quantidade de caixa(s) de abelha(s):</span> 
+<input type="number" id="ipt_caixas">
+<br><br>
+<span>Número de quadro(s) por caixa:</span> 
+<input type="number" id="ipt_quadros">
+<br><br>
+<span>Digite sua perda %:</span> 
+<input type="number" id="ipt_perda">
+<br><br>
+<button onclick="mostrarMensagem()">Calcular abelha</button>
+<div id="div_resultado1"></div>
+<div id="div_resultado2"></div>
+</body>
+</html>
+<script>
+    function mostrarMensagem() {
+        // 1. Captura de dados dos inputs
+        let caixas = Number(ipt_caixas.value);
+        let quadros = Number(ipt_quadros.value);
+        let perda = Number(ipt_perda.value);
+
+        // 2. Definição de constantes e dados do sensor
+        let total_quadros_max = 9000;
+        let total_quadros_mini = 7000;
+        let frq_ref = 320; // O valor que o seu sensor capturou
+        
+        // 3. Cálculos de Capacidade (O máximo que a caixa suporta fisicamente)
+        let quantidade_max = caixas * quadros * total_quadros_max;
+        let quantidade_mini = caixas * quadros * total_quadros_mini;
+
+        // 4. Cálculo da População NORMAL (Baseada na frequência do sensor)
+        let ind_ocp_int = frq_ref / 250;
+        let pop_normal = quantidade_max * ind_ocp_int;
+
+        // 5. Cálculo da População COM PERDA 
+        let fator_sobrevivencia = 1 - (perda / 100);
+        let pop_com_perda = pop_normal * fator_sobrevivencia;
+        
+        // 6. Diferença (Quantas abelhas foram perdidas)
+        let abelhas_perdidas = pop_normal - pop_com_perda;
+
+        // 7. Exibição dos resultados atualizada
+        div_resultado1.innerHTML = `
+            <h3>Capacidade das Caixas (Modelo Langstroth):</h3>
+            <p>A capacidade <b>Mínima</b> ideal é de: ${quantidade_mini.toLocaleString()} abelhas.</p>
+            <p>A capacidade <b>Máxima</b> física é de: ${quantidade_max.toLocaleString()} abelhas.</p>
+            <hr>
+            <h3>Análise de População:</h3>
+            <p><b>População Esperada (pela frequência):</b> ${pop_normal.toLocaleString(undefined, {maximumFractionDigits: 0})} abelhas</p>
+            <p style="color: red;"><b>Perda de população (${perda}%):</b> -${abelhas_perdidas.toLocaleString(undefined, {maximumFractionDigits: 0})} abelhas</p>
+            <hr>
+            <h2 style="color: green;">População Real Estimada: ${pop_com_perda.toLocaleString(undefined, {maximumFractionDigits: 0})}</h2>
+        `;
+    }
+</script>
+
+
+
+
+
+Tabela SQL
+
+
+create database Aliança_Apis;
+use  Aliança_Apis;
+
+create table leituras_sensor(
+id_leitura INT AUTO_INCREMENT PRIMARY KEY,
+id_colmeia INT NOT NULL,            
+data_hora TIMESTAMP,
+freq_hz FLOAT,              
+temp FLOAT,                  
+umid FLOAT,                     
+índice_ativ INT,              
+status_saude VARCHAR(20)
+);
+
+insert into leituras_sensor (id_colmeia, data_hora, freq_hz, temp, umid, índice_ativ, status_saude) values
+(1, '2024-05-20 08:00:05', 35.2, 34.5, 62, 85, 'Saudável'),
+(1, '2024-05-20 09:00:10', 34.8, 34.6, 61, 82, 'Saudável'),
+(2, '2024-05-20 09:05:00', 15.1, 30.2, 75, 30, 'Alerta'),
+(1, '2024-05-20 10:00:02', 35.5, 34.5, 60, 88, 'Saudável'),
+(2, '2024-05-20 10:05:00', 08.4, 28.5, 80, 12, 'Crítico');
+
+select * from leituras_sensor;
+
+CREATE TABLE gestao_ativos (
+id_ativo INT AUTO_INCREMENT PRIMARY KEY,
+id_colmeia INT,
+valor_enxame FLOAT,         
+meta_producao_kg FLOAT,     
+valor_mercado_mel FLOAT
+);
+    
+INSERT INTO gestao_ativos (id_colmeia, valor_enxame, meta_producao_kg, valor_mercado_mel) 
+VALUES  
+(1, 500.00, 30.0, 30.00), 
+(2, 500.00, 20.0, 30.00);
+
+select * from gestao_ativos;
